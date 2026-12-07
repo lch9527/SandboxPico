@@ -10,7 +10,7 @@ namespace PhysicalAssembly.Editor
 {
     public static class SandboxLevelLayoutAuthoring
     {
-        [MenuItem("MetaHackthone/Design Mode/Group Current Level for Editing")]
+        [MenuItem("MetaHackathon/Design Mode/Group Current Level for Editing")]
         public static void GroupCurrent()
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play before grouping a level.");

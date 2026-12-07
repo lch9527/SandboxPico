@@ -19,7 +19,7 @@ namespace PhysicalAssembly.Tests
 
         [Test] public void LibraryHoldsThreeReadableLodsWithStableMaterialSlots()
         {
-            var library=CarPartArtLibrary.Load(); Assert.IsNotNull(library,"Run MetaHackthone > Car Parts Art > Import Blender kit");
+            var library=CarPartArtLibrary.Load(); Assert.IsNotNull(library,"Run CarPartArtImporter.Import()");
             foreach(var kind in Kinds) Assert.IsTrue(library.Visuals.Any(v=>v.Kind==kind),kind+" has no art");
             foreach(var visual in library.Visuals) {
                 Assert.AreEqual(3,visual.Lods.Length);

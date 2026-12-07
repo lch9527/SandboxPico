@@ -15,7 +15,7 @@ namespace PhysicalAssembly.Editor
         public const string PrefabPath="Assets/MetaHackthone/Generated/Campaign/Level5.prefab";
         const string GameScene="Assets/MetaHackthone/Scenes/DownhillSandbox.unity";
 
-        [MenuItem("MetaHackthone/Level Factory/Save Level 5 to Game")]
+        [MenuItem("MetaHackathon/Level Factory/Save Level 5 to Game")]
         public static void SaveLevel4()
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play before saving Level 4.");
@@ -57,7 +57,7 @@ namespace PhysicalAssembly.Editor
             Debug.Log("Level 4 saved to the game. Sandbox progression: Level 1 → Level 2 → Level 3 → Level 4.");
         }
 
-        [MenuItem("MetaHackthone/Level Factory/Save Level 1 to Game")]
+        [MenuItem("MetaHackathon/Level Factory/Save Level 1 to Game")]
         public static void SaveLevel1() => BeautifulCornerDesignAuthoring.SaveCurrent();
 
         public static SandboxFactoryLevel Export(SandboxFactoryLevel source) => Export(source,PrefabPath,"Assets/MetaHackthone/Generated/Campaign/Level5Meshes","Level 5 - Factory Final Run");

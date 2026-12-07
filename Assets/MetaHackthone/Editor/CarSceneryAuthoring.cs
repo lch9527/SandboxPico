@@ -16,7 +16,6 @@ namespace PhysicalAssembly.Editor {
   public static readonly string[] Landmarks={"Trail_Rest_Stop","Riverside_Mooring","Wheelwright_Bench","Quarry_Winch","Freight_Windmill"};
   static Material Mat(string name)=>AssetDatabase.LoadAssetAtPath<Material>(Root+"/Materials/"+name+".mat");
   static Transform Group(Transform parent,string name){var t=new GameObject(name).transform;t.SetParent(parent,false);return t;}
-  [MenuItem("MetaHackthone/Creek Art/Apply car campaign scenery")]
   public static void Apply() {
    if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Stop Play first.");
    if(!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;

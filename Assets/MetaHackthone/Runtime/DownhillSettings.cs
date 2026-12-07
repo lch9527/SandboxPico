@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace PhysicalAssembly
 {
-    [CreateAssetMenu(menuName="MetaHackthone/Downhill sandbox")]
+    [CreateAssetMenu(menuName="MetaHackathon/Downhill sandbox")]
     public sealed class DownhillSettings : ScriptableObject
     {
         [Tooltip("Optional override; defaults to Resources/SandboxSoundBank.")]
@@ -33,6 +33,10 @@ namespace PhysicalAssembly
         [Range(1f,1.5f)] public float PresentationScale=1.2f;
         [Range(.05f,.15f)] public float SnapRadius=.09f;
         public BuildSpringSettings BuildSpring=new();
+        [Tooltip("A second hand pinching the held part joins the hold; both hands move and turn it together.")]
+        public bool TwoHandGrab=true;
+        [Tooltip("Hand span (m) below which two-hand rotation blends back to the averaged wrist rotation.")]
+        [Range(.04f,.3f)] public float TwoHandMinSpan=.10f;
         [Header("Floating Start control")]
         public Vector3 StartBuildOffset=new(-.70f,.30f,-.10f);
         public Vector2 StartButtonSize=new(.22f,.24f);

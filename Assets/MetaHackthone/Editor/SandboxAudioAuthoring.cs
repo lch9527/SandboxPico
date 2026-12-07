@@ -13,9 +13,9 @@ namespace PhysicalAssembly.Editor
         const string Clips = "Assets/MetaHackthone/Audio/Sandbox/";
         const string BankPath = "Assets/MetaHackthone/Resources/SandboxSoundBank.asset";
         const string MixerPath = "Assets/MetaHackthone/Audio/Sandbox/Sandbox.mixer";
+        const string MusicPath = "Assets/MetaHackthone/Audio/Music/NikkiDreamsOfPete.wav";
         const BindingFlags Flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
 
-        [MenuItem("Tools/Sandbox audio/Build sound bank")]
         public static void Build()
         {
             AssetDatabase.Refresh();
@@ -69,6 +69,8 @@ namespace PhysicalAssembly.Editor
             bank.Vehicle = mixer.FindMatchingGroups("Vehicle").Single();
             bank.Ambience = mixer.FindMatchingGroups("Ambience").Single();
             bank.Rewards = mixer.FindMatchingGroups("Rewards").Single();
+            // Keep a hand-picked replacement; only fill an empty slot (streamed track, see Audio/Music/Sources.txt).
+            if (!bank.Music) bank.Music = AssetDatabase.LoadAssetAtPath<AudioClip>(MusicPath);
             EditorUtility.SetDirty(bank); AssetDatabase.SaveAssets();
             Debug.Log("SANDBOX_AUDIO_BANK_READY " + bank.Sounds.Length + " cues");
         }

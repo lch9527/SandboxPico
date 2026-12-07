@@ -68,6 +68,8 @@ namespace PhysicalAssembly
             public Pose origin, desired;
             public BuildHoldSpring spring;
             public BuildMotionConstraint.Group motion;
+            // Two-hand grab: a second hand assisting this hold (-1 when one-handed).
+            public int assist=-1; public TwoHandGrip pair; public Pose ownerPose, assistPose; public bool ownerFrozen, assistFrozen;
             public void ResetMotion(Pose pose)
             {
                 spring=new BuildHoldSpring(pose);
@@ -83,7 +85,7 @@ namespace PhysicalAssembly
         }
         public void UnregisterPart(AssemblyPart p)
         {
-            foreach (var key in holds.Where(kv=>kv.Value.parts.Contains(p)).Select(kv=>kv.Key).ToArray()) Release(key,false);
+            foreach (var key in holds.Where(kv=>kv.Value.parts.Contains(p)).Select(kv=>kv.Key).ToArray()) { DropAssist(holds[key]); Release(key,false); }
             foreach (var c in Connections.Where(c=>c.a.partId==p.InstanceId || c.b.partId==p.InstanceId).ToArray()) RemoveConnection(c.id);
             Search.Unregister(p); Parts.Remove(p.InstanceId); reserved.Remove(p.InstanceId); Collisions.Release("internal:"+p.InstanceId); NotifyTopologyChanged();
         }
@@ -109,7 +111,7 @@ namespace PhysicalAssembly
         }
         internal bool IsAssemblyPart(AssemblyPart part) => part && !part.GetComponentInParent<WorkshopEnvironment>()
             && Parts.TryGetValue(part.InstanceId,out var registered) && registered==part;
-        public IReadOnlyList<AssemblyPart> HeldParts(int hand) => holds.TryGetValue(hand,out var h)?h.parts:Array.Empty<AssemblyPart>();
+        public IReadOnlyList<AssemblyPart> HeldParts(int hand) => holds.TryGetValue(hand,out var h)?h.parts:(IReadOnlyList<AssemblyPart>)AssistedHold(hand)?.parts??Array.Empty<AssemblyPart>();
         public bool CanAttachFromHand(int hand) => Rules!=null?Rules.CanAttachFromHand(hand):!Challenge || hand!=0;
 
         // Excluding the selected vertex preserves every alternate path to the core.
@@ -184,9 +186,9 @@ namespace PhysicalAssembly
         }
         public bool TryTransferHold(int receivingHand,AssemblyPart member,Pose pose)
         {
-            if(!EditingEnabled || !IsAssemblyPart(member) || holds.ContainsKey(receivingHand) || Rules==null) return false;
+            if(!EditingEnabled || !IsAssemblyPart(member) || holds.ContainsKey(receivingHand) || IsAssisting(receivingHand) || Rules==null) return false;
             var owner=holds.FirstOrDefault(kv=>kv.Value.parts.Contains(member));
-            if(owner.Value==null || !Rules.CanTransferHold(owner.Key,receivingHand,member) || !Rules.PrepareGrab(receivingHand,member,pose)
+            if(owner.Value==null || owner.Value.assist>=0 || !Rules.CanTransferHold(owner.Key,receivingHand,member) || !Rules.PrepareGrab(receivingHand,member,pose)
                 || owner.Value.parts.Any(IsReserved)) return false;
             var h=owner.Value;
             bool loose=IsLooseDesignerGroup(GetConnectedParts(member.InstanceId));
@@ -216,10 +218,10 @@ namespace PhysicalAssembly
             if(loose) { DragBuilder.ClearAim(owner.Key); DragBuilder.ClearAim(receivingHand); }
             HoldVersion++; HoldsChanged?.Invoke(); return true;
         }
-        public bool TryGrab(int hand, AssemblyPart part, Pose pose)
+        public bool TryGrab(int hand, AssemblyPart part, Pose pose, bool allowJoin=true)
         {
-            if(!EditingEnabled || !IsAssemblyPart(part) || holds.ContainsKey(hand)) return false;
-            if(holds.Values.Any(h=>h.parts.Contains(part))) return TryTransferHold(hand,part,pose);
+            if(!EditingEnabled || !IsAssemblyPart(part) || holds.ContainsKey(hand) || IsAssisting(hand)) return false;
+            if(holds.Values.Any(h=>h.parts.Contains(part))) return allowJoin && TryJoinHold(hand,part,pose) || TryTransferHold(hand,part,pose);
             if(IsReserved(part)) return false;
             if(Challenge && !Challenge.PrepareGrab(hand,part,pose)) return false;
             if(Rules!=null && !Rules.PrepareGrab(hand,part,pose)) return false;
@@ -243,21 +245,29 @@ namespace PhysicalAssembly
             HoldVersion++; HoldsChanged?.Invoke(); NotifyInteraction(AssemblyInteractionKind.Grab,part,part.MainBody.transform.position); return true;
         }
         public void FreezeHold(int hand) {
+            if(FreezePairMember(hand)) return;
             if(!holds.TryGetValue(hand,out var h)) return;
             var pose=h.spring!=null?h.spring.Pose:h.desired;
             RebaseHold(hand,pose);
         }
         public void RebaseHold(int hand,Pose pose) {
-            if(!holds.TryGetValue(hand,out var h)) return;
+            if(SetPairPose(hand,pose)) return;
+            if(holds.TryGetValue(hand,out var h)) Rebase(h,pose);
+        }
+        void Rebase(Hold h,Pose pose) {
             var previous=h.snapshots.ToDictionary(s=>s.body);
             h.snapshots=Capture(h.parts);
             foreach(var s in h.snapshots) {s.kinematic=previous[s.body].kinematic;s.interpolation=previous[s.body].interpolation;}
             h.origin=h.desired=pose;h.ResetMotion(pose);
         }
-        public AssemblyPart HeldPart(int hand) => holds.TryGetValue(hand,out var h)?h.selected:null;
-        public void SetHoldPose(int hand,Pose pose) { if(holds.TryGetValue(hand,out var h)) { h.desired=pose; if(!ConstrainBuildMotion) ApplyHold(h); } }
+        public AssemblyPart HeldPart(int hand) => holds.TryGetValue(hand,out var h)?h.selected:AssistedHold(hand)?.selected;
+        public void SetHoldPose(int hand,Pose pose) {
+            if(SetPairPose(hand,pose)) return;
+            if(holds.TryGetValue(hand,out var h)) { h.desired=pose; if(!ConstrainBuildMotion) ApplyHold(h); }
+        }
         public void Release(int hand,bool attach)
         {
+            if(ReleasePairMember(hand)) return;
             if(!holds.TryGetValue(hand,out var h)) return;
             if(!ConstrainBuildMotion) ApplyHold(h);
             var candidate=attach && CanAttachFromHand(hand)?Query(h.selected):default;
@@ -292,7 +302,7 @@ namespace PhysicalAssembly
             }
             return true;
         }
-        public void ReleaseAll() { foreach(var id in holds.Keys.ToArray()) Release(id,false); }
+        public void ReleaseAll() { foreach(var h in holds.Values) DropAssist(h); foreach(var id in holds.Keys.ToArray()) Release(id,false); }
         void FixedUpdate()
         {
             foreach(var h in holds.Values) ApplyHold(h);

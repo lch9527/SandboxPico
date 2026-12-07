@@ -18,7 +18,7 @@ namespace PhysicalAssembly.Editor
     {
         public const string Apk="Builds/SnapCarSandbox-Pico.apk"; // must end in -Pico.apk for PicoBuild's checks
 
-        [MenuItem("MetaHackthone/Pico/Build sandbox PICO APK",false,200)]
+        [MenuItem("MetaHackathon/Pico/Build sandbox PICO APK",false,200)]
         public static void BuildMenu()
         {
             var report=Build();

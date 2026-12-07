@@ -18,6 +18,8 @@ using UnityEngine.XR.OpenXR.Features;
 
 namespace PhysicalAssembly.Editor
 {
+    // Unity caches processed scenes across incremental builds and does not call OnProcessScene for unchanged ones, so
+    // a change to this processor reaches a build only through a clean build (BuildRunner's clean flag; 2026-12-06).
     public sealed class PicoBuild : IProcessSceneWithReport, IPreprocessBuildWithReport
     {
         const string PlayerPath="Assets/MetaHackthone/Generated/PicoPlayer.prefab";
@@ -30,14 +32,15 @@ namespace PhysicalAssembly.Editor
         public void OnPreprocessBuild(BuildReport report)
         {
             if(report.summary.platform!=BuildTarget.Android) return;
-            bool picoOutput=report.summary.outputPath.EndsWith("-Pico.apk",StringComparison.OrdinalIgnoreCase);
+            bool picoOutput=BuildRunner.IsPico(report.summary.outputPath);
             var pico=OpenXRSettings.GetSettingsForBuildTargetGroup(BuildTargetGroup.Android).GetFeature<PICOFeature>();
             if(picoOutput!=(pico!=null && pico.enabled))
-                throw new BuildFailedException(picoOutput?"Run Pico/Prepare build first.":"Restore Quest configuration before building a Quest APK.");
+                throw new BuildFailedException(picoOutput?"Build PICO APKs with MetaHackathon > Build and Run.":"PicoBuild.Restore() before building a Quest APK (Build and Run does it).");
         }
 
-        [MenuItem("MetaHackthone/Pico/Prepare build")]
-        public static void Prepare()
+        public static void Prepare()=>Prepare(false);
+        // eyeGaze: also the OpenXR Eye Gaze Interaction profile and PICO eye tracking (look-and-pinch; DeployConfig.PicoEyeGaze).
+        public static void Prepare(bool eyeGaze)
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode || BuildPipeline.isBuildingPlayer)
                 throw new InvalidOperationException("Wait until the editor is idle.");
@@ -66,12 +69,13 @@ namespace PhysicalAssembly.Editor
                 {
                     string type=feature.GetType().Name;
                     feature.enabled=type=="PICOFeature" || type=="PICO4ControllerProfile" || type=="PICO4UltraControllerProfile" ||
-                        type=="HandTracking" || type=="MetaHandTrackingAim" || type=="PassthroughFeature" || type=="OpenXRExtensions";
+                        type=="HandTracking" || type=="MetaHandTrackingAim" || type=="PassthroughFeature" || type=="OpenXRExtensions" ||
+                        eyeGaze && type=="EyeGazeInteraction";
                     EditorUtility.SetDirty(feature);
                 }
                 var config=PICOProjectSetting.GetProjectConfig();
-                config.isHandTracking=true; config.highFrequencyHand=true;
-                config.handTrackingSupportType=Unity.XR.PXR.HandTrackingSupport.HandsOnly;
+                config.isHandTracking=true; config.highFrequencyHand=true; config.isEyeTracking=eyeGaze;
+                config.handTrackingSupportType=Unity.XR.PXR.HandTrackingSupport.HandsOnly; // Sandbox copy: hands only
                 EditorUtility.SetDirty(config);
                 var xml=new XmlDocument(); xml.Load(Manifest);
                 var nodes=xml.SelectNodes("//*").Cast<XmlNode>().ToArray();
@@ -83,12 +87,23 @@ namespace PhysicalAssembly.Editor
                 }
                 xml.Save(Manifest);
                 AssetDatabase.SaveAssets(); AssetDatabase.Refresh();
-                Debug.Log("PICO_BUILD_PREPARED: build to Builds/MetaHackthone-Pico.apk, then Restore Quest configuration.");
+                Debug.Log("PICO_BUILD_PREPARED: build to Builds/MetaHackthone-Pico.apk, then PicoBuild.Restore().");
             }
             catch { Restore(); throw; }
         }
 
-        [MenuItem("MetaHackthone/Pico/Restore Quest configuration")]
+        // Turns on one more Android OpenXR feature for this prepared PICO build only (Emberdeep: "HandInteractionProfile",
+        // the runtime's XR_EXT_hand_interaction aim ray). Restore resets it from the snapshot, like every other feature.
+        public static void EnablePreparedFeature(string typeName)
+        {
+            if(!Directory.Exists(Backup)) throw new InvalidOperationException("Prepare the PICO build first, so Restore puts "+typeName+" back.");
+            var feature=OpenXRSettings.GetSettingsForBuildTargetGroup(BuildTargetGroup.Android).GetFeatures<OpenXRFeature>().FirstOrDefault(f=>f.GetType().Name==typeName);
+            if(feature==null) throw new InvalidOperationException("No Android OpenXR feature "+typeName+".");
+            if(feature.enabled) return;
+            feature.enabled=true; EditorUtility.SetDirty(feature); AssetDatabase.SaveAssets();
+            Debug.Log("PICO_BUILD_FEATURE_ENABLED "+typeName);
+        }
+
         public static void Restore()
         {
             if(BuildPipeline.isBuildingPlayer) throw new InvalidOperationException("Wait for the build to finish.");
@@ -148,15 +163,15 @@ namespace PhysicalAssembly.Editor
 
         public void OnProcessScene(Scene scene,BuildReport report)
         {
-            if(report==null || !report.summary.outputPath.EndsWith("-Pico.apk",StringComparison.OrdinalIgnoreCase)) return;
+            if(report==null || !BuildRunner.IsPico(report.summary.outputPath)) return;
             if(!OpenXRSettings.GetSettingsForBuildTargetGroup(BuildTargetGroup.Android).GetFeature<PICOFeature>().enabled)
-                throw new BuildFailedException("Run Pico/Prepare build first.");
+                throw new BuildFailedException("Build PICO APKs with MetaHackathon > Build and Run (it runs PicoBuild.Prepare).");
             var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPath);
             if(!prefab) throw new BuildFailedException("Pico player prefab is missing.");
             foreach(var root in scene.GetRootGameObjects())
             {
                 if(!root) continue; // A workshop adapter may have replaced another root in this snapshot.
-                foreach(var menu in root.GetComponentsInChildren<MainMenuBootstrap>(true)) menu.PlayerPrefab=prefab;
+                foreach(var menu in root.GetComponentsInChildren<MainMenuBootstrap>(true)) { menu.PlayerPrefab=prefab; ReplaceScenePlayer(menu,prefab); }
                 foreach(var entry in root.GetComponentsInChildren<MonoBehaviour>(true))
                 {
                     if(!entry) continue;
@@ -187,6 +202,37 @@ namespace PhysicalAssembly.Editor
                     if(oldCamera) UnityEngine.Object.DestroyImmediate(oldCamera.gameObject);
                 }
             }
+        }
+
+        // The main menu keeps an authored Meta player in its scene (MainMenuBuilder, cs:371), and MainMenuBootstrap uses
+        // it ahead of PlayerPrefab. Left in a PICO build, its OVRManager fails without OVRPlugin, so the menu shows one
+        // frozen, head-locked frame with no head or hand tracking. Put the PICO player in its place, at its pose, with the
+        // authored desktop view, so the menu keeps its layout.
+        public static void ReplaceScenePlayer(MainMenuBootstrap menu,GameObject prefab)
+        {
+            var old=menu.ScenePlayer;
+            if(!old || PrefabUtility.GetCorrespondingObjectFromSource(old)==prefab) return;
+            var oldRig=old.GetComponentInChildren<MetaPlayerRig>(true);
+            var portable=(GameObject)PrefabUtility.InstantiatePrefab(prefab,old.scene);
+            portable.transform.SetParent(old.transform.parent,false);
+            portable.transform.SetPositionAndRotation(old.transform.position,old.transform.rotation);
+            var player=portable.GetComponentInChildren<MetaPlayerRig>(true);
+            if(oldRig && player)
+            {
+                player.XRRig.SetPositionAndRotation(oldRig.XRRig.position,oldRig.XRRig.rotation);
+                if(oldRig.DesktopCamera && player.DesktopCamera)
+                {
+                    var from=oldRig.DesktopCamera; var to=player.DesktopCamera;
+                    to.transform.SetPositionAndRotation(from.transform.position,from.transform.rotation);
+                    to.fieldOfView=from.fieldOfView; to.backgroundColor=from.backgroundColor;
+                }
+            }
+            portable.SetActive(old.activeSelf);
+            menu.ScenePlayer=portable;
+            UnityEngine.Object.DestroyImmediate(old);
+            if(menu.ScenePlayer.GetComponentInChildren<OVRCameraRig>(true) || menu.ScenePlayer.GetComponentInChildren<OVRManager>(true))
+                throw new BuildFailedException("The PICO menu player still carries Meta's OVR rig: "+menu.gameObject.scene.path);
+            Debug.Log("PICO_MENU_PLAYER_REPLACED scene="+menu.gameObject.scene.path+" player="+menu.ScenePlayer.name);
         }
     }
 }

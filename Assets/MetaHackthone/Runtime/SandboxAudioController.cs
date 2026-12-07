@@ -12,6 +12,7 @@ namespace PhysicalAssembly
         public int PlayedCount { get; private set; }
         public int ActiveOneShots { get { int count = 0; foreach (var voice in voices) if (voice.Source.isPlaying) count++; return count; } }
         public float RollingVolume => rolling ? rolling.volume : 0;
+        public AudioSource MusicSource => music;
         public bool VehicleRunning => level && level.isActiveAndEnabled && level.State == DownhillState.Running
             && !paused && Time.timeScale > 0 && !AudioListener.pause && (!level.Run25D || !level.Run25D.Paused);
         public Vector3 CourseUp => level && level.Course ? level.Course.SandboxFrame.up : Vector3.up;
@@ -23,7 +24,7 @@ namespace PhysicalAssembly
         readonly System.Random random = new(7319); // Audio variation must not consume gameplay's random stream.
         DownhillController level;
         AssemblyWorld world, simulation;
-        AudioSource rolling, rattle, drill, water, travel;
+        AudioSource rolling, rattle, drill, water, travel, music;
         Transform ambienceRoot, waterAnchor, transferFrom, transferTo;
         Vector3 transferStart, transferEnd;
         float transferAge, gatherSeconds, travelSeconds, nextImpact;
@@ -34,12 +35,17 @@ namespace PhysicalAssembly
             Unsubscribe(); StopAll();
             level = owner; world = owner.Workshop.World;
             if (!Bank) Bank = owner.Settings.SoundBank ? owner.Settings.SoundBank : Resources.Load<SandboxSoundBank>("SandboxSoundBank");
-            if (!Bank) { Debug.LogWarning("Sandbox audio bank missing; run Tools > Sandbox audio > Build sound bank."); return; }
+            if (!Bank) { Debug.LogWarning("Sandbox audio bank missing; run SandboxAudioAuthoring.Build()."); return; }
             if (voices.Count == 0)
             {
                 for (int i = 0; i < Mathf.Clamp(Bank.OneShotVoices, 1, 16); i++) voices.Add(new Voice { Source = Source("Sandbox cue " + i) });
                 rolling = Source("Wheel rumble"); rattle = Source("Axle rattle"); drill = Source("Drill texture");
                 water = Source("Creek ambience"); travel = Source("Transfer movement");
+            }
+            if (!music)
+            {
+                // Non-spatial music bed: highest priority so one-shots never steal it, and it ignores the cue voice pool.
+                music = Source("Background music"); music.loop = true; music.spatialBlend = 0; music.priority = 0;
             }
             Subscribe();
         }
@@ -64,7 +70,7 @@ namespace PhysicalAssembly
             subscribed = false;
         }
         void OnEnable() { Subscribe(); }
-        void OnDisable() { Unsubscribe(); StopAll(); }
+        void OnDisable() { Unsubscribe(); StopAll(); StopSource(music); }
         void OnDestroy() { Unsubscribe(); }
         void OnApplicationPause(bool value) { paused = value; if (value) StopAll(); }
         void Presented(SandboxFeedbackEvent feedback)
@@ -184,10 +190,23 @@ namespace PhysicalAssembly
                     if (material && material.shader && material.shader.name.IndexOf("water", StringComparison.OrdinalIgnoreCase) >= 0 && renderer.bounds.size.sqrMagnitude > largest)
                     { waterAnchor = renderer.transform; largest = renderer.bounds.size.sqrMagnitude; }
         }
+        // StopAll (feedback cleared, pause) does not touch the music: it pauses in place and fades back in on resume.
+        void UpdateMusic(bool active, float dt)
+        {
+            if (!music) return;
+            var clip = Bank ? Bank.Music : null;
+            if (!clip || !active) { if (music.isPlaying) music.Pause(); return; }
+            if (music.clip != clip) { music.Stop(); music.clip = clip; music.volume = 0; }
+            music.outputAudioMixerGroup = Bank.Ambience;
+            if (!music.isPlaying) { if (music.time > 0) music.UnPause(); else music.Play(); }
+            music.volume = Mathf.MoveTowards(music.volume, Bank.MusicVolume, dt * Bank.MusicVolume / Mathf.Max(.01f, Bank.MusicFadeSeconds));
+        }
         void Update()
         {
-            if (!Bank || !level || !level.Course) return;
-            if (!level.isActiveAndEnabled || paused || Time.timeScale <= 0 || AudioListener.pause) { StopAll(); return; }
+            if (!Bank || !level || !level.Course) { UpdateMusic(false, 0); return; }
+            bool active = level.isActiveAndEnabled && !paused && Time.timeScale > 0 && !AudioListener.pause;
+            UpdateMusic(active, Time.unscaledDeltaTime);
+            if (!active) { StopAll(); return; }
             float dt = Time.unscaledDeltaTime;
             foreach (var voice in voices) if (voice.Source.isPlaying && voice.Follow) voice.Source.transform.position = voice.Follow.position;
             BindSimulation(); RefreshAmbience();

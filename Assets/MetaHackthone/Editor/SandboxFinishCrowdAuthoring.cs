@@ -26,7 +26,7 @@ namespace PhysicalAssembly.Editor
             };
         }
 
-        [MenuItem("MetaHackthone/Design Mode/Select Finish Crowd")]
+        [MenuItem("MetaHackathon/Design Mode/Select Finish Crowd")]
         public static void Select()
         {
             var factory=SandboxFactoryAuthoring.Find(SceneManager.GetActiveScene());
@@ -39,7 +39,7 @@ namespace PhysicalAssembly.Editor
             }
             Selection.activeTransform=crowd.transform; DesignModeEditor.Frame(crowd.transform);
         }
-        [MenuItem("MetaHackthone/Design Mode/Snap Finish Crowd to Ground")]
+        [MenuItem("MetaHackathon/Design Mode/Snap Finish Crowd to Ground")]
         public static void SnapOpenScene()
         {
             var crowds=Object.FindObjectsByType<SandboxFinishCrowd>(FindObjectsInactive.Exclude,FindObjectsSortMode.None);

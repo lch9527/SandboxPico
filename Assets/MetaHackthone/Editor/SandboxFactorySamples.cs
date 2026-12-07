@@ -15,7 +15,7 @@ namespace PhysicalAssembly.Editor
     {
         public const string SamplePath="Assets/MetaHackthone/Scenes/FactoryFinalRun.unity";
         public const string PresetFolder="Assets/MetaHackthone/Generated/LevelFactory/Vehicles";
-        [MenuItem("MetaHackthone/Level Factory/Open Final Run Sample")]
+        [MenuItem("MetaHackathon/Level Factory/Open Final Run Sample")]
         public static void OpenSample()
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode) return;

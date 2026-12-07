@@ -30,7 +30,6 @@ namespace PhysicalAssembly.Editor {
   public static bool IsDetailMaterial(Material material)=>material &&
    (material.name.StartsWith("Botanical leaf",StringComparison.Ordinal) || material.name.StartsWith("Botanical pollen",StringComparison.Ordinal) ||
     material.name.StartsWith("Botanical ivory",StringComparison.Ordinal) || material.name.StartsWith("Botanical lavender",StringComparison.Ordinal));
-  [MenuItem("MetaHackthone/Creek Art/Rebuild foliage and base anti-aliasing LODs")]
   public static void Build() {
    Directory.CreateDirectory(Output);Directory.CreateDirectory("Logs/SceneryAA");AssetDatabase.Refresh();
    var catalog=AssetDatabase.LoadAssetAtPath<SceneryDetailCatalog>(Resource);

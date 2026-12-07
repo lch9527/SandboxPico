@@ -15,7 +15,7 @@ namespace PhysicalAssembly.Tests
             Assert.IsTrue(textures.Any(t=>t.assetPath.EndsWith("Limestone surface.png")),"Stone texture is part of the sandbox levels");
             Assert.IsTrue(textures.Any(t=>t.assetPath.EndsWith("Oak grain.png")),"Wood texture is part of the sandbox levels");
             var bad=textures.Where(t=>!SandboxTextureQuality.IsFiltered(t)).Select(t=>$"{t.assetPath} mip={t.mipmapEnabled} filter={t.filterMode} aniso={t.anisoLevel}").ToArray();
-            Assert.IsEmpty(bad,"Run MetaHackthone/Rendering/Improve Sandbox Texture Filtering:\n"+string.Join("\n",bad));
+            Assert.IsEmpty(bad,"Run SandboxTextureQuality.Apply():\n"+string.Join("\n",bad));
         }
     }
 }

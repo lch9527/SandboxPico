@@ -10,7 +10,7 @@ namespace PhysicalAssembly
 
     public sealed partial class DownhillController : MonoBehaviour, IBuildModeTarget, IAssemblyInteractionRules, IAssemblyCollisionRules
     {
-        public const string BuildInstructions="WEIGHTLESS BUILDING\nPinch to lift; release near a socket to attach.\nTurn the wheel to inspect your design; launch heading stays fixed.\nSTART begins the countdown.";
+        public const string BuildInstructions="WEIGHTLESS BUILDING\nPinch or hold grip to lift. Release near a socket to attach.\nTurn the wheel to inspect your design; launch heading stays fixed.\nSTART begins the countdown.";
         public WorkshopBootstrap Workshop { get; private set; }
         public DownhillSettings Settings { get; private set; }
         public DownhillCourse Course { get; private set; }
@@ -29,7 +29,7 @@ namespace PhysicalAssembly
         public bool SupportsModeGesture => false;
         public bool IsBuilding => State==DownhillState.Build;
         public ModeGestureDirection GestureDirection => IsBuilding?ModeGestureDirection.Open:ModeGestureDirection.Close;
-        public bool CanSwitchMode => !SandboxFirstEntryIntro.Playing && !VictoryInProgress && (!GarageComparing || garageAdvancing) && State!=DownhillState.Transition && !Workshop.World.HasHolds && !Workshop.World.IsBusy && !Workshop.RepositionRequested;
+        public bool CanSwitchMode => !SandboxFirstEntryIntro.Playing && !SandboxLevelCurtain.Playing && !VictoryInProgress && (!GarageComparing || garageAdvancing) && State!=DownhillState.Transition && !Workshop.World.HasHolds && !Workshop.World.IsBusy && !Workshop.RepositionRequested;
         public int BuildCyclesUsed => 1;
         public BuildModeGesture ModeGesture { get; }=new();
         public ChallengeGestureFeedback GestureFeedback { get; private set; }
@@ -91,6 +91,7 @@ namespace PhysicalAssembly
             Presentation.Initialize(Course,settings,Workshop.Layout); Presentation.Configure();
             workshop.World.FloatingBuild=true; workshop.World.ConstrainBuildMotion=true; workshop.World.QuarterTurnBlocks=true;
             workshop.World.BuildSpring=settings.BuildSpring;
+            workshop.World.TwoHandGrab=settings.TwoHandGrab; workshop.World.TwoHandMinSpan=settings.TwoHandMinSpan;
             workshop.World.SocketDistance=settings.SnapRadius*(ActiveLayout?ActiveLayout.BuildingScale:1f); workshop.World.AttachDistance=Mathf.Max(.10f,settings.SnapRadius+.01f)*(ActiveLayout?ActiveLayout.BuildingScale:1f);
             if(settings.DesignerBuilder) { DragBuilder=gameObject.AddComponent<SandboxDragBuilder>(); DragBuilder.Initialize(this); }
             RotationWheel.Controller=this;

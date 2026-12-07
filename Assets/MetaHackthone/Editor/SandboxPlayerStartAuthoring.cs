@@ -15,7 +15,7 @@ namespace PhysicalAssembly.Editor
         const string MarkerName="Player view (editor only)";
         public const float CameraSize=.35f;
 
-        [MenuItem("MetaHackthone/Design Mode/Add Player Start Markers to Open Scenes")]
+        [MenuItem("MetaHackathon/Design Mode/Add Player Start Markers to Open Scenes")]
         public static void AddToOpenScenes()
         {
             int added=0;
@@ -26,7 +26,7 @@ namespace PhysicalAssembly.Editor
             }
             Debug.Log($"Player start markers added: {added}. Save the scene, then Save Level to Game to bake the prefab.");
         }
-        [MenuItem("MetaHackthone/Design Mode/Select Player Start")]
+        [MenuItem("MetaHackathon/Design Mode/Select Player Start")]
         public static void Select()
         {
             var layout=Selection.activeTransform?Selection.activeTransform.GetComponentInParent<SandboxLevelLayout>(true):null;

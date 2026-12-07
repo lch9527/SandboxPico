@@ -32,7 +32,6 @@ namespace PhysicalAssembly.Editor
             ("CarArt_Prop_TyreStack",new[]{"PropTyreStack"}),("CarArt_Prop_WheelSign",new[]{"PropWheelSign"}),
             ("CarArt_Prop_StoneBlocks",new[]{"PropStoneBlocks"}),("CarArt_Prop_OreCart",new[]{"PropOreCart"})};
 
-        [MenuItem("MetaHackthone/Car Parts Art/Import Blender kit")]
         public static void Import()
         {
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
@@ -162,7 +161,6 @@ namespace PhysicalAssembly.Editor
         }
 
         // Three rows (LOD0, LOD1, LOD2) of the kit plus the speed bump, rendered without touching the open scene.
-        [MenuItem("MetaHackthone/Car Parts Art/Capture preview")]
         public static void CapturePreview()
         {
             var preview=new PreviewRenderUtility(); var temporary=new List<UnityEngine.Object>();
@@ -207,7 +205,6 @@ namespace PhysicalAssembly.Editor
 
         // Rollers baked into a level before the speed bump existed still hold the gravel heap in the scene file
         // (the game swaps it on load). This writes the swap into the open scenes so the editor shows what the game shows.
-        [MenuItem("MetaHackthone/Car Parts Art/Replace baked gravel with speed bumps (open scenes)")]
         public static void ReplaceBakedGravel()
         {
             int changed=0;

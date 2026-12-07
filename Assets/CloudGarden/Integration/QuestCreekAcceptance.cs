@@ -35,7 +35,7 @@ namespace CloudGarden.Integration
                     while(level.VictoryInProgress && Time.realtimeSinceStartup<deadline){frames.Add(Time.unscaledDeltaTime*1000);yield return null;}
                     Require(!level.VictoryInProgress,"Return timed out");frames.Sort();
                     Debug.Log(Prefix+"CREEK_LEVEL_PASS level="+(course+1)+" synthetic_success=false median_ms="+frames[frames.Count/2]+" p95_ms="+frames[(int)(frames.Count*.95f)]+" max_ms="+frames.Last());
-                    if(course==0){Require(level.CanAdvanceLevel,"Next Level locked");Require(level.TryAdvanceLevel(),"Next Level failed");}
+                    if(course==0){Require(level.CanAdvanceLevel,"Next Level locked");Require(level.TryAdvanceLevel(),"Next Level failed");while(SandboxLevelCurtain.Playing)yield return null;}
                 }
                 Require(runtimeErrors==0,"Runtime errors during acceptance");Debug.Log(Prefix+"CREEK_PASS");
             } finally {DesignModeSession.SetEnabled(false);if(adapter)adapter.enabled=enabled;}

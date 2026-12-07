@@ -42,6 +42,12 @@ namespace PhysicalAssembly
         public bool TryAdvanceLevel()
         {
             if(!CanAdvanceLevel || !SandboxCourseCatalog.TryNext(CurrentCourse,out var next)) return false;
+            // In play the switch happens behind the cloud curtain, once it has closed; tests (and a missing camera) switch at once.
+            if(SandboxLevelCurtain.TryPlay(this,next,()=>AdvanceLevel(next))) return true;
+            return AdvanceLevel(next);
+        }
+        bool AdvanceLevel(SandboxCourseId next)
+        {
             if(Settings.FactoryCourse(next)) return LoadFactoryCourse(next,true);
             var binding=FindLayout(next);
             if(binding && !binding.Validate(out var layoutError)) { Workshop.Session.Notify(layoutError); return false; }

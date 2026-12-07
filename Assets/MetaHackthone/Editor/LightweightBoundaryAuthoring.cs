@@ -83,7 +83,6 @@ namespace PhysicalAssembly.Editor
             if(!volume)volume=area.gameObject.AddComponent<SandboxBuildVolume>();
             volume.ShowWalls=true;volume.Rebuild();Convert(volume.Artwork);EditorUtility.SetDirty(volume);
         }
-        [MenuItem("MetaHackthone/Creek Art/Use lightweight building range")]
         public static void Apply()
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Exit Play mode first.");

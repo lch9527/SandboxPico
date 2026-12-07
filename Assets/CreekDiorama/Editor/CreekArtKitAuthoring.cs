@@ -18,7 +18,6 @@ namespace CreekDiorama.Editor
         static Material Mat(string name)=>AssetDatabase.LoadAssetAtPath<Material>(Root+"/Materials/"+name+".mat");
         static GameObject Prefab(string name)=>AssetDatabase.LoadAssetAtPath<GameObject>(Modules+"/"+name+".prefab");
         static string Clean(string name)=>System.Text.RegularExpressions.Regex.Replace(name,@"\.\d{3}$","");
-        [MenuItem("MetaHackthone/Creek Art/Build independent beautiful corner and modules")]
         public static void Build()
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Exit Play mode first.");

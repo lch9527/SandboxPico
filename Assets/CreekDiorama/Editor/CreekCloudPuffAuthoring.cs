@@ -20,9 +20,7 @@ public const string CardPrefix="Cloud layer ",PuffPrefix="Cloud puff ",LegacyVol
 const int N=64,Variants=4;
 static readonly string[] Levels={"Level1","Level2","Level3","Level4"};
 
-[MenuItem("MetaHackthone/Creek Art/Convert clouds to mesh puffs")]
 public static void Apply()=>Run(true);
-[MenuItem("MetaHackthone/Creek Art/Restore billboard clouds")]
 public static void Restore()=>Run(false);
 
 static void Run(bool puffs) {

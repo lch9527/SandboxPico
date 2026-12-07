@@ -22,7 +22,6 @@ namespace PhysicalAssembly.Editor
     {
         const string Root="Assets/MetaHackthone/Generated";
         const string ScenePath="Assets/MetaHackthone/Scenes/Workshop.unity";
-        [MenuItem("MetaHackthone/Generate workshop and configure Quest")]
         public static void Setup()
         {
             BuildingSceneAuthoring.ProtectAuthoredScene(ScenePath);
@@ -36,7 +35,7 @@ namespace PhysicalAssembly.Editor
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android,false); PlayerSettings.SetGraphicsAPIs(BuildTarget.Android,new[]{GraphicsDeviceType.Vulkan});
             PlayerSettings.colorSpace=ColorSpace.Linear; PlayerSettings.runInBackground=true;
             PlayerSettings.Android.forceInternetPermission=false;
-            var config=OVRProjectConfig.CachedProjectConfig; config.handTrackingSupport=OVRProjectConfig.HandTrackingSupport.HandsOnly;
+            var config=OVRProjectConfig.CachedProjectConfig; config.handTrackingSupport=OVRProjectConfig.HandTrackingSupport.HandsOnly; // Sandbox copy: hands only
             config.insightPassthroughSupport=OVRProjectConfig.FeatureSupport.Required; OVRProjectConfig.CommitProjectConfig(config);
             var runtime=OVRRuntimeSettings.GetRuntimeSettings(); runtime.HandSkeletonVersion=OVRHandSkeletonVersion.OpenXR; EditorUtility.SetDirty(runtime);
             ConfigureXR(BuildTargetGroup.Android); ConfigureXR(BuildTargetGroup.Standalone);
@@ -91,21 +90,18 @@ namespace PhysicalAssembly.Editor
             OpenXRFeatureSetManager.SetFeaturesFromEnabledFeatureSets(group);
             var openxr=OpenXRSettings.GetSettingsForBuildTargetGroup(group); openxr.renderMode=OpenXRSettings.RenderMode.SinglePassInstanced; EditorUtility.SetDirty(openxr); EditorUtility.SetDirty(settings);
         }
-        [MenuItem("MetaHackthone/Rebuild part prefabs")]
         public static void RebuildPartPrefabs()
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Exit Play mode before rebuilding parts.");
             foreach(PartKind kind in Enum.GetValues(typeof(PartKind))) CreatePrefab(kind);
             AssetDatabase.SaveAssets();
         }
-        [MenuItem("MetaHackthone/Rebuild cube and cuboid prefabs")]
         public static void RebuildBuildingBlockPrefabs()
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Exit Play mode before rebuilding parts.");
             CreatePrefab(PartKind.SmallCube); CreatePrefab(PartKind.Cuboid);
             AssetDatabase.SaveAssets();
         }
-        [MenuItem("MetaHackthone/Rebuild shared building prefabs")]
         public static void RebuildSharedBuildingPrefabs()
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Exit Play mode before rebuilding parts.");
@@ -157,7 +153,6 @@ namespace PhysicalAssembly.Editor
             }
             AssetDatabase.SaveAssets();
         }
-        [MenuItem("MetaHackthone/Rendering/Apply Quest 4x MSAA")]
         public static void ApplyQuestMsaa()
         {
             var pipeline=AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/Settings/Mobile_RPAsset.asset");
@@ -175,9 +170,7 @@ namespace PhysicalAssembly.Editor
             AssetDatabase.SaveAssets();
             Debug.Log($"QUEST_MSAA_CONFIGURED pipeline={pipeline.name} samples={pipeline.msaaSampleCount}");
         }
-        [MenuItem("MetaHackthone/Rendering/Quest Clarity - 4x MSAA and 1.15x resolution")]
         public static void ApplyQuestClarity()=>ApplyQuestRenderScale(XRRenderQuality.ClarityResolutionScale);
-        [MenuItem("MetaHackthone/Rendering/Quest Native - 4x MSAA and 1.0x resolution")]
         public static void ApplyQuestNative()=>ApplyQuestRenderScale(XRRenderQuality.EyeResolutionScale);
         static void ApplyQuestRenderScale(float scale)
         {
@@ -186,22 +179,20 @@ namespace PhysicalAssembly.Editor
             pipeline.renderScale=scale;EditorUtility.SetDirty(pipeline);AssetDatabase.SaveAssets();
             Debug.Log($"QUEST_RENDER_PRESET msaa={pipeline.msaaSampleCount} scale={pipeline.renderScale:F2} pixel_multiplier={scale*scale:F4}");
         }
-        [MenuItem("MetaHackthone/Build Quest APK")]
         public static void BuildQuest()
         {
             BuildQuestPlayer(BuildOptions.None);
         }
-        [MenuItem("MetaHackthone/Build Quest APK (clean)")]
         public static void BuildQuestClean()
         {
             BuildQuestPlayer(BuildOptions.CleanBuildCache);
         }
+        // The all-games build config (the project's build list) through BuildRunner, as the Build and Run window builds it.
         static void BuildQuestPlayer(BuildOptions extraOptions)
         {
-            AndroidBuildValidation.ValidateTarget(BuildTarget.Android,EditorUserBuildSettings.activeBuildTarget);
             ApplyQuestMsaa();
-            Directory.CreateDirectory("Builds");
-            var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes=EditorBuildSettings.scenes.Where(s=>s.enabled).Select(s=>s.path).ToArray(),locationPathName="Builds/MetaHackthone.apk",target=BuildTarget.Android,options=BuildOptions.Development|BuildOptions.CompressWithLz4|BuildOptions.DetailedBuildReport|extraOptions });
+            var config=DeployConfig.Find("MetaHackathon2026")??throw new Exception("The MetaHackathon2026 build config (sandbox: MainMenu + DownhillSandbox) is missing (Assets/MetaHackthone/Editor/Deploy/MetaHackathon2026.asset).");
+            var report=BuildRunner.Build(config,DevicePlatform.Quest,true,(extraOptions&BuildOptions.CleanBuildCache)!=0);
             if(report.summary.result!=BuildResult.Succeeded) throw new Exception("Quest build failed: "+report.summary.result);
             Debug.Log("METAHACKTHONE_BUILD_OK "+report.summary.totalSize);
         }

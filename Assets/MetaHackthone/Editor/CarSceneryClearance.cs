@@ -106,7 +106,6 @@ namespace PhysicalAssembly.Editor
             // separated supplies, bridge sockets). Their empty AABB space is not art.
             return mesh&&!rotating?MeshOverlaps(mesh,lanes,wind):Overlaps(SweptBounds(renderer),lanes);
         }
-        [MenuItem("MetaHackthone/Creek Art/Clear scenery from all campaign roads")]
         public static void Apply()
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Stop Play first.");

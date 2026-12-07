@@ -15,7 +15,6 @@ namespace CreekDiorama.Editor
     {
         const string Root="Assets/CreekDiorama";
 
-        [MenuItem("MetaHackthone/Creek Environment/Upgrade water materials")]
         public static void Upgrade()
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Exit Play mode first.");

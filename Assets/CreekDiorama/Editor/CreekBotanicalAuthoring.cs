@@ -21,7 +21,6 @@ namespace CreekDiorama.Editor
         static float R(float a,float b)=>a+(float)rng.NextDouble()*(b-a);
         static Vector3 Old(float x,float y,float z)=>new Vector3(-x*.2f,z*.2f,-y*.2f);
         static string Clean(string name)=>System.Text.RegularExpressions.Regex.Replace(name,@"\.\d{3}$","");
-        [MenuItem("MetaHackthone/Creek Art/Build botanical dressing")]
         public static void Build()
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Exit Play first.");

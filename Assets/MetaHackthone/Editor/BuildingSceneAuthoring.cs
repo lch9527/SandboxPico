@@ -12,7 +12,6 @@ namespace PhysicalAssembly.Editor
 {
     public static class BuildingSceneAuthoring
     {
-        [MenuItem("MetaHackthone/Scene editing/Convert building scenes (preserve existing layouts)")]
         public static void ConvertAll()
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Exit Play mode first.");

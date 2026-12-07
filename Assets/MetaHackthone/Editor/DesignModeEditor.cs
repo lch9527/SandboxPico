@@ -47,17 +47,17 @@ namespace PhysicalAssembly.Editor
             EditorSceneManager.playModeStartScene=string.IsNullOrEmpty(path)?null:AssetDatabase.LoadAssetAtPath<SceneAsset>(path);
             SessionState.EraseBool(OverrideKey); SessionState.EraseString(PreviousKey);
         }
-        [MenuItem("MetaHackthone/Developer Tools/Design/Open Car Workshop")]
+        [MenuItem("MetaHackathon/Developer Tools/Design/Open Car Workshop")]
         static void OpenWorkshop() => Open("Assets/MetaHackthone/Scenes/Workshop.unity");
-        [MenuItem("MetaHackthone/Developer Tools/Design/Open Sandbox")]
+        [MenuItem("MetaHackathon/Developer Tools/Design/Open Sandbox")]
         static void OpenSandbox() => Open("Assets/MetaHackthone/Scenes/DownhillSandbox.unity");
-        [MenuItem("MetaHackthone/Design Mode/" + DesignLevelCatalog.Level4Title)]
+        [MenuItem("MetaHackathon/Design Mode/" + DesignLevelCatalog.Level4Title)]
         public static void OpenLevel4() => Open(SandboxFactoryCampaignSave.ScenePath);
-        [MenuItem("MetaHackthone/Design Mode/" + DesignLevelCatalog.Level4Title,true)]
+        [MenuItem("MetaHackathon/Design Mode/" + DesignLevelCatalog.Level4Title,true)]
         static bool CanOpenLevel4() => !EditorApplication.isPlayingOrWillChangePlaymode;
-        [MenuItem("MetaHackthone/Design Mode/" + DesignLevelCatalog.Level1Title)]
+        [MenuItem("MetaHackathon/Design Mode/" + DesignLevelCatalog.Level1Title)]
         public static void OpenLevel1() => Open(BeautifulCornerDesignAuthoring.ScenePath);
-        [MenuItem("MetaHackthone/Design Mode/" + DesignLevelCatalog.Level1Title,true)]
+        [MenuItem("MetaHackathon/Design Mode/" + DesignLevelCatalog.Level1Title,true)]
         static bool CanOpenLevel1() => !EditorApplication.isPlayingOrWillChangePlaymode;
         static void Open(string path)
         {
@@ -65,14 +65,14 @@ namespace PhysicalAssembly.Editor
             var scene=EditorSceneManager.OpenScene(path);
             var layout=FindLayout(scene); if(layout) Frame(layout.transform);
         }
-        [MenuItem("MetaHackthone/Developer Tools/Design/Play Design Mode Menu")]
+        [MenuItem("MetaHackathon/Developer Tools/Design/Play Design Mode Menu")]
         public static void PlayMenu()
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             EditorSceneManager.OpenScene(MainMenuBuilder.ScenePath);
             Launch();
         }
-        [MenuItem("MetaHackthone/Developer Tools/Design/Test Current Scene - Workbench")]
+        [MenuItem("MetaHackathon/Developer Tools/Design/Test Current Scene - Workbench")]
         static void TestWorkbench() => TestCurrent();
         static void TestCurrent()
         {

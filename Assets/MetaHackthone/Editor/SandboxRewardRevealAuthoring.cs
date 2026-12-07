@@ -10,7 +10,7 @@ namespace PhysicalAssembly.Editor
     // unlocked part rises to. Without one the part rises above the assembly spot.
     public static class SandboxRewardRevealAuthoring
     {
-        [MenuItem("MetaHackthone/Design Mode/Select Reward Reveal Point")]
+        [MenuItem("MetaHackathon/Design Mode/Select Reward Reveal Point")]
         public static void Select()
         {
             var layout=Selection.activeTransform?Selection.activeTransform.GetComponentInParent<SandboxLevelLayout>(true):null;

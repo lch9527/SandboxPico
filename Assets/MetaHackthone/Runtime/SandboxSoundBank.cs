@@ -30,7 +30,7 @@ namespace PhysicalAssembly
         [Min(.1f)] public float MaxDistance = 8;
     }
 
-    [CreateAssetMenu(menuName = "MetaHackthone/Sandbox sound bank")]
+    [CreateAssetMenu(menuName = "MetaHackathon/Sandbox sound bank")]
     public sealed class SandboxSoundBank : ScriptableObject
     {
         public SandboxSoundEntry[] Sounds = Array.Empty<SandboxSoundEntry>();
@@ -40,6 +40,11 @@ namespace PhysicalAssembly
         [Min(.01f)] public float FullImpactSpeed = 1.5f;
         [Min(.01f)] public float FullRollingSpeed = 1.2f;
         [Range(0, 1)] public float RewardAmbienceMultiplier = .3f;
+        [Header("Background music")]
+        [Tooltip("Looping 2D music bed for the sandbox levels only; routed through the Ambience bus. Leave empty for silence.")]
+        public AudioClip Music;
+        [Range(0, 1)] public float MusicVolume = .18f;
+        [Min(.01f)] public float MusicFadeSeconds = 1.5f;
         public SandboxSoundEntry Find(SandboxSoundCue cue) => Array.Find(Sounds, sound => sound != null && sound.Cue == cue);
         public AudioMixerGroup Group(SandboxAudioBus bus) => bus switch
         {

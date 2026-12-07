@@ -6,7 +6,7 @@ namespace PhysicalAssembly
 {
     public sealed partial class DownhillController
     {
-        public static string DesignerInstructions => DesignModeSession.Enabled?"DRAG & SNAP\nPinch nearby, or point + pinch to drag.\nGreen connects. Red is blocked.\nUse the 90 degree buttons to rotate.":"DRAG & SNAP\nPinch nearby, or point + pinch to drag.\nGreen connects. Red is blocked.\nSTART begins the countdown.";
+        public static string DesignerInstructions => DesignModeSession.Enabled?"DRAG & SNAP\nGrip a nearby part or pinch to drag.\nGreen connects. Red is blocked.\nUse the 90 degree buttons to rotate.":"DRAG & SNAP\nGrip a nearby part or pinch to drag.\nGreen connects. Red is blocked.\nSTART begins the countdown.";
         public static Vector3 DesignerOffset(int index) => index switch {
             1=>new Vector3(-.25f,0,-.13f), 2=>new Vector3(-.25f,0,.13f),
             3=>new Vector3(.25f,.04f,-.13f), 4=>new Vector3(.25f,.04f,.13f),

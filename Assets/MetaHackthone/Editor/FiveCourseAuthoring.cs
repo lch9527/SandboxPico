@@ -14,12 +14,12 @@ namespace PhysicalAssembly.Editor {
   // Level2 = Crab Bridge, Level3 = Wheel Size Challenge, Level4 = Drill Drop Bridge.
   static SandboxCourseId Id(int n)=>SandboxCourseCatalog.Courses[n-1];
   static string File(int n)=>"Level"+n;
-  [MenuItem("MetaHackthone/Design Mode/Level 4 - Drill Drop Bridge")]
+  [MenuItem("MetaHackathon/Design Mode/Level 4 - Drill Drop Bridge")]
   public static void Open4()=>Open(4);
   public static void Open(int n) { if(EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) EditorSceneManager.OpenScene(Scenes+File(n)+".unity"); }
-  [MenuItem("MetaHackthone/Level Factory/Save Level 2 to Game")] public static void Save2()=>Save(2);
-  [MenuItem("MetaHackthone/Level Factory/Save Level 3 to Game")] public static void Save3()=>Save(3);
-  [MenuItem("MetaHackthone/Level Factory/Save Level 4 to Game")] public static void Save4()=>Save(4);
+  [MenuItem("MetaHackathon/Level Factory/Save Level 2 to Game")] public static void Save2()=>Save(2);
+  [MenuItem("MetaHackathon/Level Factory/Save Level 3 to Game")] public static void Save3()=>Save(3);
+  [MenuItem("MetaHackathon/Level Factory/Save Level 4 to Game")] public static void Save4()=>Save(4);
   public static void Save(int n) {
    var scene=SceneManager.GetActiveScene(); if(scene.path!=Scenes+File(n)+".unity") throw new InvalidOperationException("Open the matching authoring scene first.");
    if(!SandboxTrackEditing.Flush(scene,true)) throw new InvalidOperationException("Fix track validation before saving.");

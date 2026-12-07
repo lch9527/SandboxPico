@@ -136,7 +136,7 @@ namespace PhysicalAssembly.Editor
     public sealed class SandboxPuzzlePalette : EditorWindow
     {
         SandboxTrackGenerator track; Type pending; GameObject custom; float? crabStart;
-        [MenuItem("MetaHackthone/Level Factory/Puzzle Palette")]
+        [MenuItem("MetaHackathon/Level Factory/Puzzle Palette")]
         public static void Open() => GetWindow<SandboxPuzzlePalette>("Puzzles");
         void OnEnable() { SceneView.duringSceneGui += Place; }
         void OnDisable() { SceneView.duringSceneGui -= Place; }

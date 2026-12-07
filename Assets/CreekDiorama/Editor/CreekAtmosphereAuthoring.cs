@@ -15,7 +15,6 @@ namespace CreekDiorama.Editor
         const string Root = "Assets/CreekDiorama";
         const string ScenePath = Root + "/Scenes/BeautifulCorner.unity";
 
-        [MenuItem("MetaHackthone/Creek Art/Add clouds and assembly bounds")]
         public static void Build()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Exit Play mode first.");

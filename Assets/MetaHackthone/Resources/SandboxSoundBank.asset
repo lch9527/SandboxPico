@@ -344,3 +344,6 @@ MonoBehaviour:
   FullImpactSpeed: 1.5
   FullRollingSpeed: 1.2
   RewardAmbienceMultiplier: 0.3
+  Music: {fileID: 8300000, guid: 099e6128a147b384488a60d6bc398390, type: 3}
+  MusicVolume: 0.18
+  MusicFadeSeconds: 1.5

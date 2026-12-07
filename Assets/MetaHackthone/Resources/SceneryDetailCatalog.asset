@@ -262,4 +262,4 @@ MonoBehaviour:
     RimMaterial: {fileID: 2100000, guid: fa4e2308fea6fc841af6e038784c9537, type: 2}
     InsetMaterial: {fileID: 2100000, guid: dbc10fca2dd9214488ff1b78457a05cf, type: 2}
     ReferenceSize: 0.4768319
-  AuthoringFingerprint: efb6ea5744f330e3984dd5a74ac6b205
+  AuthoringFingerprint: 3e90255e2d6432a2265706743bfd3214

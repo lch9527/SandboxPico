@@ -130,6 +130,16 @@ namespace CloudGarden.Integration
             IsTransitioning=false; EnterSandbox();
         }
         public void EnterMode(GameMode mode) => EnterScene(SceneFor(mode));
+        // Opens a scene that was loaded ahead of time with its roots switched off (the Crystal Table loads the game
+        // whose crystal is in the holder): the same transition as EnterScene, but the scene is switched on instead
+        // of loaded. Falls back to a normal load if that scene is no longer there.
+        public void EnterStaged(string scene,IReadOnlyList<GameObject> roots)
+        {
+            staged=roots; stagedScene=scene;
+            EnterScene(scene);
+            if(!IsTransitioning) { staged=null; stagedScene=null; }
+        }
+        IReadOnlyList<GameObject> staged; string stagedScene;
         public void EnterGarden() => EnterMode(GameMode.CloudGarden);
         public void EnterShadow() => EnterMode(GameMode.Shadow);
         public void EnterNarrowGap() => EnterMode(GameMode.NarrowGap);
@@ -164,6 +174,8 @@ namespace CloudGarden.Integration
         public void ReturnToMainMenu()
         {
             if(IsTransitioning || activeScene==null || !CanLeave()) return;
+            // A one-game APK (Build and Run's SnapCar) has no main menu to go back to: leaving quits, as Hand Fleet's does.
+            if(!Menu && !Application.CanStreamedLevelBeLoaded(MenuScene)) { Application.Quit(); return; }
             IsTransitioning=true; StartCoroutine(Transition(null));
         }
         public void Notify(string message) { Status=message; if(Menu) Menu.SetStatus(message); }
@@ -242,6 +254,19 @@ namespace CloudGarden.Integration
                     retained.Remove(destination); Menu.SetVisible(false); IsTransitioning=false; yield break;
                 }
                 retained.Remove(destination);
+            }
+
+            var ready=staged; bool useStaged=stagedScene==destination; staged=null; stagedScene=null;
+            if(useStaged && ready!=null)
+            {
+                var prepared=SceneManager.GetSceneByName(destination);
+                if(prepared.IsValid() && prepared.isLoaded)
+                {
+                    foreach(var root in ready) if(root) root.SetActive(true);
+                    SceneManager.SetActiveScene(prepared); activeScene=destination;
+                    yield return null; // Entry Start methods bind the player and gameplay adapters.
+                    Menu.SetVisible(false); IsTransitioning=false; yield break;
+                }
             }
 
             AsyncOperation load=null;

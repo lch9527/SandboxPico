@@ -59,7 +59,6 @@ namespace PhysicalAssembly.Editor {
    }
    throw new InvalidOperationException($"Unclassified source geometry: {theme}/{f.name}");
   }
-  [MenuItem("MetaHackthone/Creek Art/Build manual scenery parts and gallery")]
   public static void Build() {
    if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Stop Play first.");
    if(!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
@@ -101,7 +100,6 @@ namespace PhysicalAssembly.Editor {
     Debug.Log("CREEK_MANUAL_PARTS_BUILT: "+assets.Count+" independent parts, 6 nested assemblies, 3 cloud prefabs.");
    }finally{if(setup.Any(s=>s.isLoaded))EditorSceneManager.RestoreSceneManagerSetup(setup);}
   }
-  [MenuItem("MetaHackthone/Creek Art/Open manual scenery gallery")]
   public static void OpenGallery(){if(EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())EditorSceneManager.OpenScene(Gallery);}
   static void BuildEditableLandscape() {
    var path=Root+"/Prefabs/BeautifulCorner.prefab";var source=PrefabUtility.LoadPrefabContents(path);

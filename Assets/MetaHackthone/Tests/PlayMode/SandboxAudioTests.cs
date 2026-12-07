@@ -48,7 +48,7 @@ namespace PhysicalAssembly.Tests
             AudioClip last=null;
             for(int i=0;i<8;i++) {
                 audio.StopAll(); Assert.IsTrue(audio.Play(SandboxSoundCue.Attach,Level.Core.transform.position));
-                var source=audio.GetComponentsInChildren<AudioSource>().Single(s=>s.isPlaying);
+                var source=audio.GetComponentsInChildren<AudioSource>().Single(s=>s.isPlaying && s!=audio.MusicSource);
                 Assert.AreNotEqual(last,source.clip,"Avoid immediate sample repetition"); last=source.clip;
                 Assert.AreEqual(audio.Bank.Interactions,source.outputAudioMixerGroup);
             }
@@ -57,7 +57,7 @@ namespace PhysicalAssembly.Tests
             audio.StopAll();
             for(int i=0;i<100;i++)audio.Play(SandboxSoundCue.WoodImpact,Vector3.zero,1,i);
             Assert.LessOrEqual(audio.ActiveOneShots,audio.Bank.Find(SandboxSoundCue.WoodImpact).MaxVoices);
-            Assert.AreEqual(audio.Bank.OneShotVoices+5,audio.GetComponentsInChildren<AudioSource>().Length);
+            Assert.AreEqual(audio.Bank.OneShotVoices+6,audio.GetComponentsInChildren<AudioSource>().Length,"Cue pool, five loops and the music bed");
             audio.StopAll(); yield return null;
         }
 
@@ -77,6 +77,31 @@ namespace PhysicalAssembly.Tests
             Assert.IsFalse(audio.GetComponentsInChildren<AudioSource>().Any(s=>s.isPlaying));
             audio.enabled=true; Assert.IsTrue(audio.Play(SandboxSoundCue.Grab,Vector3.zero));
             audio.StopAll();
+        }
+
+        [UnityTest] public IEnumerator AudioMusicLoopsQuietlyAndResumesAfterPause()
+        {
+            var audio=Level.Audio; var music=audio.MusicSource;
+            Assert.IsNotNull(audio.Bank.Music,"Sandbox sound bank carries the background track");
+            Assert.IsNotNull(music);
+            for(int i=0;i<5;i++)yield return null;
+            Assert.IsTrue(music.isPlaying,"Music starts in the sandbox");
+            Assert.AreSame(audio.Bank.Music,music.clip);
+            Assert.IsTrue(music.loop);Assert.AreEqual(0,music.spatialBlend);
+            Assert.AreEqual(audio.Bank.Ambience,music.outputAudioMixerGroup);
+            Assert.Greater(music.volume,0,"Fades in");Assert.LessOrEqual(music.volume,audio.Bank.MusicVolume+.0001f);
+            audio.StopAll();yield return null;
+            Assert.IsTrue(music.isPlaying,"Clearing feedback and vehicle loops keeps the music bed");
+            float scale=Time.timeScale;
+            try {
+                Time.timeScale=0;yield return null;yield return null;
+                Assert.IsFalse(music.isPlaying,"Pause silences the music");
+            } finally { Time.timeScale=scale; }
+            yield return null;yield return null;
+            Assert.IsTrue(music.isPlaying,"Music resumes after pause");
+            audio.enabled=false;Assert.IsFalse(music.isPlaying);
+            audio.enabled=true;yield return null;yield return null;
+            Assert.IsTrue(music.isPlaying);
         }
 
         [UnityTest] public IEnumerator AudioLaunchRetryAndReturnDoNotDuplicateOrLeak()

@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 namespace PhysicalAssembly.Editor {
  [InitializeOnLoad]
  public static class SceneryMotionPreview {
-  const string Menu="MetaHackthone/Design Mode/Preview Scenery Motion";
+  const string Menu="MetaHackathon/Design Mode/Preview Scenery Motion";
   static readonly Dictionary<CarSceneryBreeze,Quaternion> poses=new();
   static double start;
   static bool running;

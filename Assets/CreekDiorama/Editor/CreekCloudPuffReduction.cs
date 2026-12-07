@@ -16,7 +16,6 @@ public static class CreekCloudPuffReduction
     // Geodesic frequency: 20*n*n triangles. 16 is the authored density; 11 gives 2,420 triangles (-53%).
     public const int Frequency=11;
 
-    [MenuItem("MetaHackthone/Creek Art/Reduce cloud puff triangles")]
     public static void Reduce()
     {
         Sphere(Frequency,out var directions,out var triangles);

@@ -33,6 +33,8 @@ namespace PhysicalAssembly.MetaXR
         readonly SandboxPlaneDrag[] rayDrags={new(),new()};
         readonly bool[] rayHolding=new bool[2];
         bool wasDrive;
+        MetaPlayerRig playerRig;
+        readonly bool[] usingController=new bool[2];
         bool placed; Transform headAnchor;
         float nextPoseLog;
         readonly int[] sampleVersions={-1,-1};
@@ -53,7 +55,7 @@ namespace PhysicalAssembly.MetaXR
             }
             var player=XRRig.GetComponent<MetaPlayerRig>();
             if(!player) player=XRRig.gameObject.AddComponent<MetaPlayerRig>();
-            player.Initialize(XRRig,DesktopCamera);
+            playerRig=player; player.Initialize(XRRig,DesktopCamera);
         }
         public static void ConfigureRoomScaleRig(Transform rig)
         {
@@ -120,6 +122,14 @@ namespace PhysicalAssembly.MetaXR
             for(int i=0;i<2;i++)
             {
                 bool left=i==0;
+                if (Workshop.Downhill && playerRig.ReadController(left,out var controller))
+                {
+                    if (!usingController[i]) ResetControllerHold(i);
+                    usingController[i]=true;
+                    SampleController(i,controller,menuActive);
+                    continue;
+                }
+                if (usingController[i]) { ResetControllerHold(i); usingController[i]=false; }
                 if(!Workshop.World.HeldPart(i) || hands[i]==null) hands[i]=FindHand(i);
                 var hand=hands[i];
                 bool systemGesture=systemHands.Any(h=>h && h.GetHand()==(left?OVRPlugin.Hand.HandLeft:OVRPlugin.Hand.HandRight) && h.IsSystemGestureInProgress);
@@ -170,7 +180,7 @@ namespace PhysicalAssembly.MetaXR
                             builder.SetAim(i,new SandboxDragBuilder.Aim {ray=ray,maxDistance=buildRays[i].MaxRayLength,angle=Workshop.Downhill.Settings.RaySocketAngle});
                         }
                     }
-                    grips[i].Sample(true,tipDistance,hand.GetIndexFingerIsPinching(),samplePose,nearby,!LaunchBlocksInput() && !modeGesture && (!builder || !menuActive) && !Workshop.RepositionRequested && Workshop.World.EditingEnabled,Time.unscaledTime,fullGrip);
+                    grips[i].Sample(true,tipDistance,hand.GetIndexFingerIsPinching(),samplePose,nearby,!LaunchBlocksInput() && !modeGesture && (!builder || !menuActive) && !Workshop.RepositionRequested && Workshop.World.EditingEnabled,Time.unscaledTime,fullGrip,!rayCandidate);
                     if(builder && !heldBefore && Workshop.World.HeldPart(i)) rayHolding[i]=rayCandidate;
                     var held=Workshop.World.HeldPart(i); if(held) Workshop.Session.Select(held);
                     SetCommand(i,HandCommand.None);
@@ -183,6 +193,34 @@ namespace PhysicalAssembly.MetaXR
                 }
             }
         }
+        void ResetControllerHold(int hand)
+        {
+            grips[hand].Cancel();
+            Workshop.Downhill.EndRotation(hand);
+            gestures[hand].Reset();
+            hands[hand]=null;
+            rayHolding[hand]=false;
+            SetCommand(hand,HandCommand.None);
+        }
+
+        void SampleController(int hand,MotionControllerSample controller,bool menuActive)
+        {
+            var level=Workshop.Downhill;
+            SetCommand(hand,HandCommand.None);
+            if (controller.PrimaryDown && level.CanSwitchMode) { level.TrySwitchMode(); return; }
+            var pose=new Pose(controller.Tip,controller.GripPose.rotation);
+            float span=controller.GripHeld ? .008f : .065f;
+            bool available=!Workshop.RepositionRequested && !SandboxFirstEntryIntro.Playing;
+            if (level.SampleWheel(hand,true,span,controller.GripHeld,0,pose,available && !menuActive,Time.unscaledTime)) return;
+            if (!level.IsBuilding) return;
+            var candidate=TouchOnly ? meshContact.Find(Workshop.World.Parts.Values,pose.position,pose.position,MeshGrabTolerance) :
+                FindNearbyPart(pose.position);
+            // The grip owns construction. The index trigger stays free for the rig's menu ray.
+            grips[hand].Sample(true,span,controller.GripHeld,pose,candidate,available && Workshop.World.EditingEnabled,Time.unscaledTime);
+            var held=Workshop.World.HeldPart(hand);
+            if (held) Workshop.Session.Select(held);
+        }
+
         static float ReadFullGrip(IHand hand)
         {
             if(!hand.GetFingerIsHighConfidence(HandFinger.Thumb) || !hand.GetJointPose(HandJointId.HandThumbTip,out var thumb)
@@ -267,6 +305,7 @@ namespace PhysicalAssembly.MetaXR
             if(!XRRig.gameObject.activeInHierarchy || sources==null || Workshop.Session.Mode!=WorkshopMode.Build) return false;
             for(int i=0;i<2;i++)
             {
+                if (usingController[i]) continue;
                 var hand=FindHand(i);
                 if(hand!=null && hand.IsConnected && hand.IsTrackedDataValid && hand.GetJointPose(HandJointId.HandIndexTip,out var index) && hand.GetJointPose(HandJointId.HandThumbTip,out var thumb)
                     && FindNearbyPart((index.position+thumb.position)*.5f)) return true;

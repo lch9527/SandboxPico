@@ -28,7 +28,6 @@ namespace PhysicalAssembly.Editor
 
         public static bool IsFiltered(TextureImporter i) => i.mipmapEnabled && i.filterMode==FilterMode.Trilinear && i.anisoLevel>=4;
 
-        [MenuItem("MetaHackthone/Rendering/Improve Sandbox Texture Filtering")]
         public static void Apply()
         {
             var log=new StringBuilder(); int changed=0;
@@ -42,7 +41,6 @@ namespace PhysicalAssembly.Editor
             Debug.Log($"METAHACKTHONE_TEXTURE_FILTERING updated={changed} (mipmaps, trilinear, aniso {Anisotropy})\n{log}");
         }
 
-        [MenuItem("MetaHackthone/Rendering/Report Texel Density from Player Start")]
         public static void Report()
         {
             var layout=Object.FindObjectsByType<SandboxLevelLayout>(FindObjectsInactive.Exclude,FindObjectsSortMode.None).FirstOrDefault();

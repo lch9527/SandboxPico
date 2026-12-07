@@ -119,7 +119,7 @@ namespace PhysicalAssembly.Editor
                 EditorSceneManager.CloseScene(scene,true); if(previous.IsValid() && previous.isLoaded) SceneManager.SetActiveScene(previous);
             }
         }
-        [MenuItem("MetaHackthone/Level Factory/Create Level from Factory")]
+        [MenuItem("MetaHackathon/Level Factory/Create Level from Factory")]
         public static void CreateLevel()
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode) return;
@@ -146,7 +146,7 @@ namespace PhysicalAssembly.Editor
             foreach(var track in SandboxTrackEditing.Tracks(scene)) { track.BakeOwner=""; SandboxTrackBaker.Rebuild(track,true); }
             if(!SandboxTrackEditing.Flush(scene,true)) throw new InvalidOperationException("Fix track validation before saving the new level.");
         }
-        [MenuItem("MetaHackthone/Level Factory/Save Level As")]
+        [MenuItem("MetaHackathon/Level Factory/Save Level As")]
         public static void SaveAs()
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode) return;
@@ -158,7 +158,7 @@ namespace PhysicalAssembly.Editor
             var copy=EditorSceneManager.OpenScene(path,OpenSceneMode.Additive); SceneManager.SetActiveScene(copy);
             MakeIndependent(copy,path); EditorSceneManager.SaveScene(copy);
         }
-        [MenuItem("MetaHackthone/Level Factory/Add Track")]
+        [MenuItem("MetaHackathon/Level Factory/Add Track")]
         static void AddSelected() { var factory=Find(SceneManager.GetActiveScene()); if(!factory) throw new InvalidOperationException("Open a factory level first."); AddTrack(factory,true); }
         public static SandboxTrackGenerator AddTrack(SandboxFactoryLevel factory,bool undo=true)
         {
@@ -188,7 +188,7 @@ namespace PhysicalAssembly.Editor
             EditorSceneManager.MarkSceneDirty(factory.gameObject.scene);
             if(undo) SandboxTrackEditing.Edit(track); return track;
         }
-        [MenuItem("MetaHackthone/Level Factory/Test Level")]
+        [MenuItem("MetaHackathon/Level Factory/Test Level")]
         public static void TestLevel()
         {
             var scene=SceneManager.GetActiveScene(); var factory=Find(scene);

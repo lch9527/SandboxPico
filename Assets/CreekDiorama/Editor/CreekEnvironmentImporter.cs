@@ -19,7 +19,6 @@ namespace CreekDiorama.Editor
         [Serializable] class Palette { public Entry[] materials; }
         [Serializable] class Entry { public string name; public float[] color; public float metallic, roughness; }
 
-        [MenuItem("MetaHackthone/Creek Environment/Import Blender environment")]
         public static void Import()
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Exit Play mode before importing.");
@@ -135,7 +134,6 @@ namespace CreekDiorama.Editor
                 part.AddComponent<MeshFilter>().sharedMesh=mesh;part.AddComponent<MeshRenderer>().sharedMaterial=batch.Key;
             }
         }
-        [MenuItem("MetaHackthone/Creek Environment/Capture preview")]
         public static void Capture()
         {
             var camera=Camera.main;if(!camera)throw new InvalidOperationException("Open the environment scene first.");

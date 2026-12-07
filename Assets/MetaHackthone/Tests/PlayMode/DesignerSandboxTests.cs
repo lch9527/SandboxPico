@@ -330,8 +330,11 @@ namespace PhysicalAssembly.Tests
             var drivers=new[]{new HandGrabDriver(world,0),new HandGrabDriver(world,1)}; var pose=PartGrip(selected);
             drivers[first].Sample(true,.04f,false,pose,selected,true,0); drivers[first].Sample(true,.014f,true,pose,selected,true,.01f);
             drivers[second].Sample(true,.04f,false,pose,selected,true,.02f); drivers[second].Sample(true,.014f,true,pose,selected,true,.03f);
+            // The same selected part joins as a two-hand hold; releasing the first hand hands the whole group over.
+            Assert.IsTrue(world.IsTwoHanded(first)); CollectionAssert.AreEquivalent(parts,world.HeldParts(second)); Assert.AreEqual(5,world.Connections.Count);
+            drivers[first].Sample(true,.04f,false,pose,selected,true,.04f); drivers[first].Sample(true,.04f,false,pose,selected,true,.13f);
             Assert.IsNull(world.HeldPart(first)); CollectionAssert.AreEquivalent(parts,world.HeldParts(second)); Assert.AreEqual(5,world.Connections.Count);
-            drivers[first].Sample(true,.014f,true,pose,selected,true,.04f); Assert.IsNull(world.HeldPart(first));
+            Assert.IsFalse(world.IsTwoHanded(second));
             drivers[second].Sample(false,0,false,default,null,false,.2f); Assert.IsTrue(world.HasHolds);
             drivers[second].Sample(false,0,false,default,null,false,.5f); Assert.IsTrue(world.HasHolds);
             drivers[second].Sample(true,.04f,false,pose,null,false,.6f);

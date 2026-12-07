@@ -16,7 +16,7 @@ namespace PhysicalAssembly.Editor
     public static class SandboxImprovementsAuthoring
     {
         const string Root="Assets/MetaHackthone/";
-        [MenuItem("MetaHackthone/Level Factory/Apply Sandbox Improvements (all levels)")]
+        [MenuItem("MetaHackathon/Level Factory/Apply Sandbox Improvements (all levels)")]
         public static void ApplyAll()
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play first.");

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace PhysicalAssembly
 {
     // Blender-authored looks for the designer car kit and the road speed bump
-    // (Resources/CarPartArt, built by MetaHackthone > Car Parts Art > Import Blender kit).
+    // (Resources/CarPartArt, built by CarPartArtImporter.Import).
     // Only renderers change: colliders, rigid bodies, joints and sockets stay where the
     // part factory put them. Without the asset, or with Enabled off, the procedural look returns.
     public sealed class CarPartArtLibrary : ScriptableObject
