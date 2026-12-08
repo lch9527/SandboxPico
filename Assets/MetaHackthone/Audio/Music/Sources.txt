@@ -2,5 +2,8 @@ NikkiDreamsOfPete.wav
   Source:  Soundsnap - "nikki dreams of pete 138" (sound ID 7816)
   URL:     https://www.soundsnap.com/nikki_dreams_of_pete_138
   Library: Andrew Potterton
-  Format:  WAV, 44.1 kHz, 16-bit, 0:28 loop, 138 BPM
+  Format:  WAV, 44.1 kHz, 16-bit, 138 BPM
   License: Soundsnap subscription licence (downloaded 2026-12-07 with the team's account)
+  Edit:    made seamless (2026-12-08): the original 16-bar file (Source~/NikkiDreamsOfPete_original.wav) starts
+           from silence and cuts off mid-note, so its loop point was audible. The shipped file is 15 bars (0:26):
+           its first bar is an equal-power crossfade of bar 16 into bar 1, so the end flows straight into the start.
